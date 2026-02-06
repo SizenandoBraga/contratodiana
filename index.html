@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Contrato de Prestação de Serviços Profissionais</title>
+
+  <!-- Tailwind (somente UI) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- html2pdf -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Roboto+Slab:wght@400;700&display=swap');
+
+    :root{
+      --brand:#230859;
+      --text:#111827;
+      --muted:#374151;
+      --paper:#ffffff;
+    }
+
+    body{
+      font-family:"Libre Franklin", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background:#f3f4f6;
+    }
+
+    /* ===== Documento A4 ===== */
+    .doc{
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    }
+    .doc-inner{
+      padding: 18mm;
+    }
+
+    /* ===== Cabeçalho (igual imagem) ===== */
+    .cabecalho{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 14px;
+    }
+    .cab-left{
+      flex:1 1 auto;
+      min-width:0;
+    }
+    .cab-left .empresa{
+      font-weight: 800;
+      font-size: 12.5pt;
+      line-height: 1.15;
+      text-transform: uppercase;
+      color: var(--text);
+      margin:0 0 6px 0;
+    }
+    .cab-left .linha{
+      font-size: 10pt;
+      color: var(--muted);
+      margin:0;
+      line-height: 1.45;
+    }
+    .cab-right{
+      flex:0 0 auto;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      justify-content:flex-end;
+      padding-top:2px;
+    }
+    .cab-right img{
+      height: 54px;
+      width:auto;
+      object-fit: contain;
+      display:block;
+    }
+    .marca{
+      line-height: 1.05;
+      padding-top: 4px;
+      white-space: nowrap;
+    }
+    .marca .nome{
+      font-size: 13.5pt;
+      font-weight: 600;
+      color: var(--text);
+      margin:0;
+    }
+    .marca .sub{
+      font-size: 9pt;
+      color:#6b7280;
+      margin:4px 0 0 0;
+    }
+
+    /* ===== Tipografia do contrato ===== */
+    .contrato-text{
+      font-family: "Roboto Slab", Georgia, "Times New Roman", serif;
+      font-size: 12.5pt;
+      line-height: 1.45;
+      color: var(--text);
+      text-align: justify;
+
+      word-break: normal;
+      overflow-wrap: break-word;
+      hyphens: auto;
+
+      orphans: 3;
+      widows: 3;
+    }
+    .contrato-text h2{
+      text-align:center;
+      font-size: 16pt;
+      font-weight: 700;
+      margin: 0 0 10px;
+      break-after: avoid-page;
+      page-break-after: avoid;
+    }
+    .contrato-text h3{
+      font-weight: 700;
+      margin: 14px 0 6px;
+      break-after: avoid-page;
+      page-break-after: avoid;
+    }
+    .contrato-text p{ margin: 0 0 10px; }
+    .contrato-text ol, .contrato-text ul{ margin: 6px 0 10px 22px; }
+    .contrato-text li{ margin: 3px 0; }
+
+    /* ===== Anti-corte (tela) ===== */
+    .contrato-text p,
+    .contrato-text li,
+    .contrato-text blockquote{
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .contrato-text h3 + p,
+    .contrato-text h2 + p{
+      break-before: avoid-page;
+      page-break-before: avoid;
+    }
+
+    .avoid-break{
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    /* Quebra manual opcional */
+    .page-break{
+      break-before: page !important;
+      page-break-before: always !important;
+      height: 1px;
+    }
+
+    /* ===== Export PDF ===== */
+    .pdf-export-host{
+      position: fixed;
+      left: 0; top: 0;
+      z-index: 999999;
+      opacity: 0;
+      pointer-events: none;
+      background:#fff;
+    }
+    .pdf-export-host .doc{
+      width:210mm !important;
+      min-height:297mm !important;
+      border:none !important;
+      box-shadow:none !important;
+      margin:0 !important;
+      background:#fff !important;
+    }
+    .pdf-export-host .doc-inner{
+      padding:18mm !important;
+    }
+
+    /* ✅ anti-corte repetido no host do PDF (mais efetivo) */
+    .pdf-export-host .contrato-text p,
+    .pdf-export-host .contrato-text li,
+    .pdf-export-host .contrato-text blockquote{
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .pdf-export-host .contrato-text h2,
+    .pdf-export-host .contrato-text h3{
+      break-after: avoid-page !important;
+      page-break-after: avoid !important;
+    }
+    .pdf-export-host .contrato-text h3 + p,
+    .pdf-export-host .contrato-text h2 + p{
+      break-before: avoid-page !important;
+      page-break-before: avoid !important;
+    }
+    .pdf-export-host .avoid-break{
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    @media (max-width: 1100px){
+      .doc{ width:100%; }
+      .doc-inner{ padding: 24px; }
+    }
+  </style>
+</head>
+
+<body class="p-4 md:p-6">
+  <!-- UI -->
+  <div class="bg-white p-5 rounded-xl shadow mb-6 max-w-5xl mx-auto border border-slate-200">
+    <h1 class="text-2xl font-bold" style="color:var(--brand)">Dados do Contratante (apenas parágrafo inicial)</h1>
+    <p class="text-sm text-slate-600 mt-1">O texto do contrato é mantido. O PDF evita cortes feios automaticamente.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+      <input id="contratante_nome" class="p-2 border rounded" placeholder="Nome do contratante">
+      <input id="contratante_cpf" class="p-2 border rounded" placeholder="CPF">
+      <input id="contratante_cep" class="p-2 border rounded" placeholder="CEP">
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+      <input id="contratante_end" class="p-2 border rounded md:col-span-2" placeholder="Endereço completo">
+      <input id="contratante_estcivil" class="p-2 border rounded" placeholder="Estado civil (ex: solteiro)">
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+      <input id="contratante_nacionalidade" class="p-2 border rounded" placeholder="Nacionalidade" value="brasileiro">
+      <input id="contratante_profissao" class="p-2 border rounded" placeholder="Profissão (ex: produtor rural)">
+      <input id="cidade_assinatura" class="p-2 border rounded" placeholder="Cidade assinatura" value="Bagé">
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+      <input id="data_assinatura" class="p-2 border rounded" placeholder="Data (ex: 31 de janeiro de 2026)">
+      <input id="honorarios_valor" class="p-2 border rounded" placeholder="Honorários (ex: 500,00)">
+      <input id="honorarios_extenso" class="p-2 border rounded" placeholder="Valor por extenso (ex: quinhentos reais)">
+    </div>
+
+    <div class="flex flex-wrap gap-3 mt-4">
+      <button type="button" onclick="gerarContratoNaTela()" class="px-5 py-2 rounded-full text-white font-semibold" style="background:var(--brand)">
+        Gerar no documento
+      </button>
+      <button type="button" onclick="baixarPDF()" class="px-5 py-2 rounded-full bg-slate-900 text-white font-semibold">
+        Baixar PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Documento -->
+  <div id="docWrapper">
+    <div id="doc" class="doc">
+      <div class="doc-inner">
+
+        <!-- Cabeçalho -->
+        <div class="cabecalho">
+          <div class="cab-left">
+            <p class="empresa">
+              S3 CONSULTORIA EM CONTABILIDADE E SEGURANÇA<br/>
+              OCUPACIONAL LTDA CNPJ: 47.374.938/0001-35
+            </p>
+            <p class="linha">Bagé/RS</p>
+            <p class="linha">Contatos: 53 9968-5475 / 53 99712 2627</p>
+          </div>
+
+          <div class="cab-right">
+            <!-- Troque o src do logo conforme seu projeto -->
+            <img id="logoMarca" src="img/logo-ramos.png" alt="Logo Ramos Lima">
+            <div class="marca">
+              <p class="nome">Ramos Lima<br/>Consultoria</p>
+              <p class="sub">Segurança Ocupacional e Contabilidade</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="contrato-text" id="contratoRoot">
+          <h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS PROFISSIONAIS</h2>
+
+          <!-- PARÁGRAFO DINÂMICO -->
+          <p id="paragrafoInicial">
+            Pelo presente instrumento particular de Contrato de Prestação de Serviços Contábeis, de um lado,
+            <strong>{{CONTRATANTE_NOME}}</strong>, pessoa física inscrito com CPF:<strong>{{CONTRATANTE_DOC}}</strong>
+            domiciliado <strong>{{CONTRATANTE_END}}</strong> CEP <strong>{{CONTRATANTE_CEP}}</strong>, brasileiro,
+            <strong>{{CONTRATANTE_ESTCIVIL}}</strong>, <strong>{{CONTRATANTE_PROFISSAO}}</strong>, produtor Rural,
+            doravante denominada <strong>CONTRATANTE</strong>, de outro
+            <strong>S3 CONSULTORIA EM CONTABILIDADE E SEGURANÇA OCUPACIONAL</strong>, estabelecida à
+            <strong>Rua Marcilio Dias, 1599, Bagé/RS</strong>, inscrita no CNPJ <strong>47.374.938/0001-35</strong>,
+            doravante denominada <strong>CONTRATADA</strong>, mediante as cláusulas e condições seguintes, têm justo e
+            <strong>CONTRATADO</strong> o seguinte:
+          </p>
+
+          <!-- TEXTO FIXO (mantido integralmente) -->
+          <h3>DO OBJETO</h3>
+          <p><strong>CLÁUSULA PRIMEIRA-</strong> O objeto do presente consiste na prestação de Serviços Contábeis pela CONTRATADA a CONTRATANTE, em relação a sua atividade econômica principal, Produtor Rural Pessoa Física, abaixo discriminados os principais serviços acordados:</p>
+
+          <ol>
+            <li>1.1 Elaboração de livro Caixa com base nos documentos apresentados.</li>
+            <li>1.2 Emissão de Notas fiscais</li>
+            <li>1.3 Aquisição de licença de uso do APP Farmcont para acompanhamento de escrituração do Caixa e emissão de notas.</li>
+          </ol>
+
+          <p><strong>§ ÚNICO:</strong> A execução dos serviços será realizada conforme a necessidade e legislação vigente.</p>
+
+          <h3>DAS CONDIÇÕES DE EXECUÇÃO DOS SERVIÇOS</h3>
+          <p><strong>CLÁUSULA SEGUNDA:</strong> A CONTRATADA assume inteira responsabilidade pelos serviços técnicos realizados, assim, como pelas orientações que prestar, conduzindo com zelo, diligência e honestidade, assegurando os interesses da CONTRATANTE, sujeitando-se às normas do Código de Ética Profissional do Contabilista e ainda do Código Civil, sendo que os serviços serão PRIORITARIAMENTE realizados no escritório profissional da CONTRATADA.</p>
+
+          <p><strong>2.1 –</strong> A documentação indispensável para o desenvolvimento dos serviços arrolados na cláusula primeira será fornecida pela CONTRATANTE consistindo basicamente em:</p>
+          <p>2.1.1 Certificado Digital</p>
+          <p>2.1.2 Documentos não eletrônicos e que estejam impedidos de captação automatizada via certificado digital, como: Contratos, extratos Bancários, informações sobre folha de pagamento, nos casos em que a mesma não seja realizada junto a Contratada, entre outros.</p>
+          <p>2.1.2Talões de Produtor para os casos ainda aplicaveis</p>
+
+          <p><strong>§ 1º -</strong> A documentação de que trata esta cláusula deverá ser enviada/disponibilizada pela CONTRATANTE à CONTRATADA de forma completa e em boa ordem, nos seguintes prazos: Em até 5 (cinco) dias após o encerramento do mês.</p>
+
+          <p><strong>§ 2º –</strong> As multas e sansões aplicadas ao CONTRATANTE pelos órgãos de fiscalização competentes devido a negligencia e/ou omissão de informações por parte da contratante serão de inteira responsabilidade da MESMA</p>
+
+          <p><strong>§ 3º –</strong> As multas decorrentes da entrega de documentos fora do prazo legal, para pagamento, ou que forem decorrentes da não execução dos serviços por parte da CONTRATADA serão de responsabilidade da mesma.</p>
+
+          <p><strong>CLÁUSULA TERCEIRA:</strong> A CONTRATANTE autoriza e disponibiliza à CONTRATADA as informações necessárias para acesso aos ambientes de trabalho, sistemas e portais necessários à execução das atividades inerentes a prestação de serviço à serem realizados pela CONTRATADA.</p>
+
+          <p><strong>§único –</strong> As permissões de acesso aos diversos portais, sistemas e ambientes, definidos como logins e senhas, disponibilizadas à CONTRATADA, são de caráter pessoal e intransferível, portanto a CONTRATADA assume neste ato a sua responsabilidade em zelar pela segurança dessas permissões concedidas, ficando ciente da necessidade de reportar à CONTRATANTE o mais breve possível caso alguma delas tenha sido comprometida, para que a CONTRATADA providencie as devidas medidas de correção e remediação.</p>
+
+          <h3>DOS DEVERES DA CONTRATADA</h3>
+          <p><strong>CLÁUSULA QUARTA:</strong> Obriga-se a CONTRATADA a fornecer à CONTRATANTE, todas as informações relativas ao andamento dos serviços ora contratados nos prazos já estabelecidos anteriormente.</p>
+
+          <p><strong>§1 º -</strong> Responsabilizar-se-á a CONTRATADA por todos os documentos a ela entregues pela CONTRATANTE, enquanto permanecerem sob sua guarda para a consecução dos serviços pactuados, respondendo pelo mau uso, perda, extravio ou inutilização, salvo comprovado caso fortuito ou força maior.</p>
+
+          <h3>DOS DEVERES DA CONTRATANTE</h3>
+          <p><strong>CLÁUSULA QUINTA:</strong> Obriga-se a CONTRATANTE a fornecer à CONTRATADA, todos os dados, documentos e informações que se façam necessárias ao bom desempenho dos serviços contratados, em tempo hábil; nenhuma responsabilidade cabendo à CONTRATADA caso receba a documentação intempestivamente ou não enviados, bem como quaisquer omissões documentais e os efeitos decorrentes, conforme a legislação em vigor.</p>
+
+          <p><strong>§ único–</strong>Condições como aumento de funcionários, transformação para S/A, abertura de filiais, mudança de objeto social, aumento de lançamentos contábeis, auditoria, entre outros, trará impactos aos custos deste contrato, sendo considerados serviços extraordinários, para isto será convocada, formalmente, uma reunião para deliberação deste assunto, caracterizando, sempre mesmo que devidamente motivada, uma decisão democrática nascida de um novo acordo entre as partes. Serão considerados serviços extraordinários, especificamente:</p>
+
+          <p>a) – Abertura ou atualizações de Cadastro em órgãos como: receita estadual, INCRA e outros;</p>
+          <p>b) – Representação ou análise de processos junto a RFB e outros órgãos;</p>
+          <p>c) – Levantamento de documentos e juntada de processos relacionados a inventários</p>
+          <p>d) –  Outros que não se relaciona, diretamente, com a atividade fim deste contrato</p>
+
+          <h3>DOS HONORÁRIOS</h3>
+          <p><strong>CLÁUSULA SEXTA:</strong> Para a execução dos serviços constantes da Cláusula Primeira a CONTRATANTE pagará à CONTRATADA os honorários profissionais correspondentes a R$ <strong>{{HONORARIOS_VALOR}}</strong> (<strong>{{HONORARIOS_EXTENSO}}</strong> reais). O pagamento será realizado via boleto, até o dia 15 do mês seguinte ao de referência.</p>
+
+          <p><strong>§ 1°–</strong> O valor acordado deverá ser realizado através do pagamento de boleto bancário ou depositado na Cooperativa Sicredi (748) Ag: 0651 c/c 90109-1. Conta corrente em nome da CONTRATADA.</p>
+
+          <p><strong>§ 2º –</strong>No caso de início ou rescisão do contrato no decorrer do exercício, a parcela adicional do mês de dezembro será devida proporcionalmente aos meses de vigência do contrato, considerando-se como mês a fração igual ou superior a 15 (quinze) dias.</p>
+
+          <p><strong>§3º –</strong> Caso sejam constatadas irregularidades nos documentos e/ou procedimentos contábeis e fiscais da CONTRATANTE, referente a períodos anteriores a assinatura deste contrato, a regularização dos mesmos se dará como serviço extra, sendo assim, o valor para tal serviço será tratado previamente entre CONTRATADA e CONTRATANTE e somente será executado com a anuência da CONTRATANTE.</p>
+
+          <p><strong>§4º –</strong> Os honorários pagos após a data avençada neste clausula acarretarão à CONTRATANTE o acréscimo de multa de 2% (dois por cento), sem prejuízo de juros moratórios de 1% (um por cento) ao mês ou fração e correção monetária.</p>
+
+          <p><strong>§5º –</strong> Os honorários serão reajustados anualmente e automaticamente no mês de fevereiro, segundo a variação da inflação no período, esta, medida através do IGPM da Fundação Getúlio Vargas. Na eventualidade de haver variação negativa no índice aplicável, os valores não serão alterados.</p>
+
+          <p><strong>§6º –</strong>A CONTRATANTE reembolsará a CONTRATADA o custo de todos os materiais utilizados na execução dos serviços ora ajustados, tais como: formulários contínuos, impressos, fiscais, trabalhistas e contábeis; bem como, livros fiscais, pastas, cópias reprográficas, autenticações, reconhecimentos de firmas, custas, emolumentos e taxas exigidas pelos serviços públicos.</p>
+
+          <h3>DA VIGÊNCIA E RESCISÃO</h3>
+          <p><strong>CLÁUSULA SÉTIMA:</strong> O presente contrato vigorará por prazo indeterminado a partir da sua assinatura, podendo a qualquer tempo ser rescindido mediante aviso prévio de 60 (sessenta) dias e por escrito.</p>
+
+          <p><strong>§ 1º –</strong> A parte que não comunicar por escrito o desejo de rescindir o contrato ou efetuá-lo de forma sumária, desrespeitando o pré-aviso previsto, ficará obrigada ao pagamento de multa compensatória no valor de 02 (duas) parcelas mensais de honorários vigentes à época.</p>
+
+          <p><strong>§ 2º –</strong> No caso de rescisão, a dispensa pela CONTRATANTE, da execução de quaisquer serviços, seja qual for a razão, durante o prazo do pré-aviso, deverá ser efetuada por escrito, não a desobrigando do pagamento dos honorários integrais até o termo final do contrato.</p>
+
+          <p><strong>§ 3º –</strong> Ocorrendo a transferência dos serviços para outra Empresa Contábil, a CONTRATANTE deverá informar à CONTRATADA, por escrito, seu nome, endereço, nome do responsável e número da inscrição junto ao Conselho Regional de Contabilidade, sem o que não será possível à CONTRATADA cumprir as formalidades ético profissionais. Inclusive a transmissão de dados e informações necessárias à continuidade dos serviços, em relação aos quais, diante da eventual inércia da CONTRATANTE estará desobrigada de cumprimente.</p>
+
+          <p><strong>§ 4º –</strong> Entre as informações a serem fornecidas não se incluem detalhes técnicos dos sistemas de informática da CONTRATADA, os quais são de sua exclusiva propriedade.</p>
+
+          <p><strong>§ 5º –</strong> A falta de pagamento de qualquer parcela de honorários facultará à CONTRATADA suspender imediatamente a execução dos serviços ora pactuados, bem como considerar rescindido o presente, independentemente de notificação judicial ou extrajudicial, sem prejuízo do previsto no § 4º da Cláusula sexta.</p>
+
+          <p><strong>§ 6º –</strong> A falência ou a concordata da CONTRATANTE facultará a rescisão do presente pela CONTRATADA, independentemente de notificação judicial ou extrajudicial, não estando incluídos nos serviços ora pactuados a elaboração das peças contábeis arroladas na lei 11.101/2005 e demais decorrentes.</p>
+
+          <p><strong>§ 7º –</strong> Considerar-se-á rescindido o presente contrato, independentemente de notificação judicial ou extrajudicial, caso qualquer das partes CONTRATANTES infrinja cláusula ora convencionada.</p>
+
+          <p><strong>§ 8º –</strong> Operada a rescisão, a CONTRATANTE terá o prazo de 30 (trinta) dias para efetuar a retirada de toda a documentação junto à CONTRATADA, sob pena de, ultrapassado este prazo, obrigar-se pelo pagamento de taxa de permanência mensal, equivalente a 20% (vinte por cento) sobre o valor atualizado do último honorário, quando da vigência do contrato.</p>
+
+          <h3>DA CONTRATAÇÃO DE PROFISSIONAIS</h3>
+          <p><strong>CLÁUSULA OITAVA:</strong> Caso a CONTRATANTE seja autuada, deverá contratar advogado especialista para elaborar sua defesa, com a assessoria da CONTRATADA no que se referir à documentação fiscal, contábil e trabalhista, prestando todos os esclarecimentos que se fizerem necessários.</p>
+
+          <h3>DAS DISPOSIÇÕES GERAIS</h3>
+          <p><strong>CLÁUSULA NONA:</strong> A CONTRATANTE autoriza a CONTRATADA a utilizar sua marca, nome e/ou logotipo exclusivamente para fins de marketing, comunicação institucional e divulgação de portfólio, incluindo, mas não se limitando, a publicações em redes sociais, websites, apresentações, e materiais impressos, desde que tal uso esteja relacionado à prestação dos serviços objeto deste contrato.</p>
+          <p><strong>Parágrafo único:</strong> A CONTRATANTE poderá, a qualquer momento, revogar a autorização de uso de sua marca, mediante comunicação formal por escrito, com antecedência mínima de 30 (trinta) dias, exceto em casos de má utilização, quando a revogação poderá ser imediata.</p>
+
+          <h3>DO FORO</h3>
+          <p><strong>CLÁUSULA DECIMA:</strong> Os casos omissos serão resolvidos de comum acordo. Em prevalecendo, porém, o desacordo, será competente o Foro da Comarca de Bagé, Estado do Rio Grande do Sul.</p>
+
+          <p>E, por estarem as partes CONTRATANTE e CONTRATADA, de pleno acordo com o disposto neste instrumento particular, o assinam em duas vias de igual teor e forma, na presença das duas testemunhas abaixo, destinando-se uma via a cada parte interessada.</p>
+
+          <p style="text-align:right; margin-top:8px;" id="cidadeDataAssinatura">Bagé, ____ de __________ de ________</p>
+
+          <div class="avoid-break" style="margin-top:26px;">
+            <div style="margin-top:18px;">
+              <div style="border-top:1px solid #111; margin-bottom:6px;"></div>
+              <p><strong>CONTRATADA:</strong> S3 Consultoria em Contabilidade e Segurança Ocupacional Ltda</p>
+            </div>
+
+            <div style="margin-top:18px;">
+              <div style="border-top:1px solid #111; margin-bottom:6px;"></div>
+              <p><strong>CONTRATANTE:</strong> <span id="assinContratante">________________</span></p>
+            </div>
+          </div>
+
+        </div><!-- /contratoRoot -->
+      </div><!-- /doc-inner -->
+    </div><!-- /doc -->
+  </div><!-- /docWrapper -->
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    function safe(v, fallback="____________"){
+      v = String(v || "").trim();
+      return v ? v : fallback;
+    }
+
+    // Atualiza o parágrafo inicial e assinatura no HTML (tela)
+    function gerarContratoNaTela(){
+      const nome = safe($('contratante_nome').value);
+      const doc  = safe($('contratante_cpf').value);
+      const end  = safe($('contratante_end').value);
+      const cep  = safe($('contratante_cep').value);
+      const nac  = safe($('contratante_nacionalidade').value, "brasileiro");
+      const est  = safe($('contratante_estcivil').value);
+      const prof = safe($('contratante_profissao').value);
+
+      const cidade = safe($('cidade_assinatura').value, "Bagé");
+      const data = safe($('data_assinatura').value, new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'long', year:'numeric'}));
+
+      const honor = safe($('honorarios_valor').value, "xxx");
+      const honorExt = safe($('honorarios_extenso').value, "xxxxx");
+
+      // Parágrafo inicial com os dados
+      $('paragrafoInicial').innerHTML = `
+        Pelo presente instrumento particular de Contrato de Prestação de Serviços Contábeis, de um lado,
+        <strong>${escapeHtml(nome)}</strong>, pessoa física inscrito com CPF:<strong>${escapeHtml(doc)}</strong>
+        domiciliado <strong>${escapeHtml(end)}</strong> CEP <strong>${escapeHtml(cep)}</strong>, ${escapeHtml(nac)},
+        <strong>${escapeHtml(est)}</strong>, <strong>${escapeHtml(prof)}</strong>, produtor Rural,
+        doravante denominada <strong>CONTRATANTE</strong>, de outro
+        <strong>S3 CONSULTORIA EM CONTABILIDADE E SEGURANÇA OCUPACIONAL</strong>, estabelecida à
+        <strong>Rua Marcilio Dias, 1599, Bagé/RS</strong>, inscrita no CNPJ <strong>47.374.938/0001-35</strong>,
+        doravante denominada <strong>CONTRATADA</strong>, mediante as cláusulas e condições seguintes, têm justo e
+        <strong>CONTRATADO</strong> o seguinte:
+      `;
+
+      // Substitui tags de honorários no documento (tela)
+      const root = $('contratoRoot');
+      root.innerHTML = root.innerHTML
+        .replaceAll('{{HONORARIOS_VALOR}}', escapeHtml(honor))
+        .replaceAll('{{HONORARIOS_EXTENSO}}', escapeHtml(honorExt));
+
+      // Cidade/Data (linha final)
+      $('cidadeDataAssinatura').textContent = `${cidade}, ${data}`;
+
+      // Assinatura contratante
+      $('assinContratante').textContent = nome;
+    }
+
+    /**
+     * ✅ Mantém todo o texto (conteúdo), mas no PDF quebra apenas a marcação
+     * de parágrafos MUITO longos em parágrafos menores, para evitar “corte feio”.
+     * O texto final é o mesmo.
+     */
+    function splitLongParagraphsForPdf(rootEl){
+      const doc = rootEl.closest('.doc') || rootEl;
+
+      // Régua mm->px (precisa estar no DOM)
+      const ruler = document.createElement('div');
+      ruler.style.height = '100mm';
+      ruler.style.position = 'absolute';
+      ruler.style.visibility = 'hidden';
+      ruler.style.left = '0';
+      ruler.style.top = '0';
+      doc.appendChild(ruler);
+
+      const pxPer100mm = ruler.getBoundingClientRect().height || 378;
+      ruler.remove();
+
+      const mmToPx = (mm) => (pxPer100mm / 100) * mm;
+
+      // área útil aproximada para um bloco ficar "seguro" sem forçar quebra no meio
+      const safeBlockPx = mmToPx(120); // ~40% da página A4 (ajuste fino)
+
+      const ps = Array.from(rootEl.querySelectorAll('p'));
+      ps.forEach(p => {
+        const h = p.getBoundingClientRect().height;
+        if (h <= safeBlockPx) return;
+
+        // Se já é assinatura/cidade-data etc, ignore
+        if (p.closest('.avoid-break')) return;
+
+        // Mantém o texto (sem mudar conteúdo)
+        const text = p.textContent || '';
+        const trimmed = text.trim();
+        if (!trimmed) return;
+
+        // Mantém classes/estilos
+        const className = p.className;
+        const styleText = p.getAttribute('style') || '';
+
+        const makeP = (t) => {
+          const np = document.createElement('p');
+          if (className) np.className = className;
+          if (styleText) np.setAttribute('style', styleText);
+          np.textContent = t;
+          return np;
+        };
+
+        // separadores “naturais” (não altera texto; só redistribui)
+        const separators = [". ", "; ", " — ", " - ", ": ", ", "];
+
+        // transforma em blocos menores (frases/pedaços)
+        let parts = [trimmed];
+        for (const sep of separators){
+          const next = [];
+          for (const chunk of parts){
+            if (chunk.length < 900){ next.push(chunk); continue; }
+            const s = chunk.split(sep);
+            if (s.length <= 1){ next.push(chunk); continue; }
+            for (let i = 0; i < s.length; i++){
+              const piece = s[i] + (i < s.length - 1 ? sep.trimEnd() : "");
+              next.push(piece);
+            }
+          }
+          parts = next;
+          if (parts.every(x => x.length < 900)) break;
+        }
+
+        // Agora monta parágrafos medindo altura real
+        const container = document.createElement('div');
+        container.style.display = 'block';
+
+        const temp = makeP("");
+        temp.style.visibility = "hidden";
+        container.appendChild(temp);
+
+        const parent = p.parentNode;
+
+        let buffer = "";
+
+        const measureHeight = (candidate) => {
+          temp.textContent = candidate;
+          parent.insertBefore(container, p);
+          const hh = temp.getBoundingClientRect().height;
+          container.remove();
+          return hh;
+        };
+
+        const flush = () => {
+          if (!buffer.trim()) return;
+          container.insertBefore(makeP(buffer.trim()), temp);
+          buffer = "";
+        };
+
+        for (const part of parts){
+          const candidate = buffer ? (buffer + " " + part) : part;
+          const hh = measureHeight(candidate);
+
+          if (hh <= safeBlockPx){
+            buffer = candidate;
+          } else {
+            flush();
+            buffer = part;
+          }
+        }
+        flush();
+
+        container.removeChild(temp);
+
+        // Se não criou nada (caso raro), não mexe
+        if (!container.childNodes.length) return;
+
+        // Substitui o parágrafo original pelo container com vários <p>
+        parent.replaceChild(container, p);
+      });
+    }
+
+    async function baixarPDF(){
+      // garante que a tela esteja com dados atualizados
+      gerarContratoNaTela();
+
+      const original = $('doc');
+
+      // host invisível A4 limpo
+      const host = document.createElement('div');
+      host.className = 'pdf-export-host';
+
+      const clone = original.cloneNode(true);
+      host.appendChild(clone);
+      document.body.appendChild(host);
+
+      // 1 frame para calcular layout
+      await new Promise(r => requestAnimationFrame(r));
+
+      // ✅ Ajuste anti-corte REAL (sem alterar texto): só no clone do PDF
+      const cloneRoot = clone.querySelector('#contratoRoot') || clone;
+      splitLongParagraphsForPdf(cloneRoot);
+
+      // mais 1 frame para reflow
+      await new Promise(r => requestAnimationFrame(r));
+
+      const opt = {
+        filename: 'contrato.pdf',
+        margin: 0,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#ffffff',
+          scrollX: 0,
+          scrollY: 0
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: {
+          mode: ['avoid-all','css','legacy'],
+          avoid: ['p','li','blockquote','h2','h3','.avoid-break']
+        }
+      };
+
+      try{
+        await html2pdf().set(opt).from(clone).save();
+      } finally {
+        host.remove();
+      }
+    }
+
+    // opcional: gera valores padrão na primeira carga
+    window.addEventListener('load', () => {
+      // valores iniciais úteis (você pode remover)
+      if (!$('data_assinatura').value){
+        $('data_assinatura').value = new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'long', year:'numeric'});
+      }
+      gerarContratoNaTela();
+    });
+  </script>
+</body>
+</html>
